@@ -1,0 +1,157 @@
+<Window x:Class="QuotaHUD.Views.FloatingPillWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="QuotaHUD"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        SnapsToDevicePixels="True"
+        UseLayoutRounding="True">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
+
+    <!-- Zero-shader layered elevation halo (eliminates D3DCompiler_47 & GPU driver bloat) -->
+    <Border Margin="3"
+            CornerRadius="12"
+            BorderBrush="#22000000"
+            BorderThickness="2">
+        <Border CornerRadius="11"
+                BorderBrush="#42000000"
+                BorderThickness="1">
+            <Border x:Name="PillRoot"
+                    Width="212"
+                    Background="{StaticResource SurfacePillBrush}"
+                    BorderBrush="{StaticResource BorderOuterBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="10,7,10,7"
+                    Cursor="SizeAll">
+                <Border.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="立即刷新全部额度" Click="OnContextRefreshClick" />
+                        <MenuItem x:Name="PinMenuItem" Header="钉住展开面板" IsCheckable="True" Click="OnContextPinClick" />
+                        <Separator />
+                        <MenuItem Header="设置与数据源配置..." Click="OnContextSettingsClick" />
+                        <MenuItem Header="重置悬浮窗位置" Click="OnContextResetPositionClick" />
+                        <MenuItem Header="隐藏到系统托盘" Click="OnContextHideClick" />
+                        <Separator />
+                        <MenuItem Header="退出 QuotaHUD" Click="OnContextExitClick" />
+                    </ContextMenu>
+                </Border.ContextMenu>
+
+                <StackPanel>
+                    <!-- Subtle centered drag handle -->
+                    <Border Width="26"
+                            Height="2.5"
+                            CornerRadius="1.25"
+                            Background="#FF343B4C"
+                            HorizontalAlignment="Center"
+                            Margin="0,0,0,5" />
+
+                    <!-- 4 Stacked Compact Provider Rows -->
+                    <ItemsControl ItemsSource="{Binding AllProviders}" AlternationCount="10">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="0,5,0,5" BorderBrush="{StaticResource BorderSubtleBrush}">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="BorderThickness" Value="0,1,0,0" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ContentPresenter}, Path=(ItemsControl.AlternationIndex)}" Value="0">
+                                                    <Setter Property="BorderThickness" Value="0" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="26" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Restrained 2.5px vertical accent pip -->
+                                        <Border Grid.Column="0"
+                                                Width="2.5"
+                                                Height="14"
+                                                CornerRadius="1.25"
+                                                Background="{Binding AccentBrush}"
+                                                Margin="0,0,6,0"
+                                                VerticalAlignment="Center" />
+
+                                        <!-- Provider short label (AG / CX / DS / WB) -->
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding ShortCode}"
+                                                   FontFamily="{StaticResource MonoFont}"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" />
+
+                                        <!-- AG / CX: Dual 5H & 7D columns aligned vertically across rows -->
+                                        <ItemsControl Grid.Column="2"
+                                                      ItemsSource="{Binding PillWindows}"
+                                                      Visibility="{Binding HasPillWindows, Converter={StaticResource BoolToVis}}"
+                                                      HorizontalAlignment="Right"
+                                                      VerticalAlignment="Center">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Width="68" Margin="8,0,0,0">
+                                                        <Grid>
+                                                            <TextBlock Text="{Binding ShortLabel}"
+                                                                       FontFamily="{StaticResource MonoFont}"
+                                                                       FontSize="9.5"
+                                                                       Foreground="{StaticResource TextMutedBrush}"
+                                                                       HorizontalAlignment="Left"
+                                                                       VerticalAlignment="Center" />
+                                                            <TextBlock Text="{Binding PercentText}"
+                                                                       FontFamily="{StaticResource MonoFont}"
+                                                                       FontSize="10.5"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{Binding TextBrush}"
+                                                                       HorizontalAlignment="Right"
+                                                                       VerticalAlignment="Center" />
+                                                        </Grid>
+                                                        <ProgressBar Value="{Binding RemainingPercent, Mode=OneWay}"
+                                                                     Foreground="{Binding BarBrush}"
+                                                                     Style="{StaticResource QuotaProgressBarStyle}"
+                                                                     Height="2.5"
+                                                                     Margin="0,2.5,0,0" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <!-- DS / WB (or Unconfigured/Loading): Direct right-aligned readout, NO progress bar -->
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding PillValue}"
+                                                   Visibility="{Binding ShowPillFallbackValue, Converter={StaticResource BoolToVis}}"
+                                                   FontFamily="{StaticResource MonoFont}"
+                                                   FontSize="11"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{Binding PillValueBrush}"
+                                                   HorizontalAlignment="Right"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Border>
+</Window>

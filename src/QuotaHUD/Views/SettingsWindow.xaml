@@ -1,0 +1,172 @@
+<Window x:Class="QuotaHUD.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="QuotaHUD · 数据源与设置"
+        Width="560"
+        Height="650"
+        MinWidth="520"
+        MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        Background="#FF111318"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="{StaticResource UiFont}"
+        ResizeMode="CanResize">
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="QuotaHUD 数据源与设置"
+                       FontSize="16"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource TextPrimaryBrush}" />
+            <TextBlock Text="所有 API Key 与会话 Token 均通过 Windows DPAPI 加密存储在本地，不上传任何第三方服务器。"
+                       FontSize="11.5"
+                       Foreground="{StaticResource TextMutedBrush}"
+                       Margin="0,3,0,0" />
+        </StackPanel>
+
+        <!-- Scrollable Settings Sections -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+            <StackPanel>
+
+                <!-- 1. Google AI (Ultra / Pro / Plus · Antigravity) -->
+                <Border Background="{StaticResource SurfaceCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                            <TextBlock Text="1. Google AI（Ultra / Pro / Plus · Antigravity）" FontSize="13" FontWeight="SemiBold" />
+                            <Button Content="测试连接" HorizontalAlignment="Right" Style="{StaticResource SecondaryButtonStyle}" Click="OnTestAntigravityClick" />
+                        </Grid>
+                        <TextBlock x:Name="AgyStatusLabel" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <TextBlock Text="自动识别套餐档位：Ultra / Pro 展示 5 小时与周额度（含 3P 池），Plus / Free 自动适配周额度。" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,6" TextWrapping="Wrap" />
+
+                        <TextBlock Text="agy CLI 路径（留空则自动检测 PATH 及默认目录）" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="AgyPathBox" Style="{StaticResource DarkTextBoxStyle}" />
+                            <Button Grid.Column="1" Content="复制安装命令" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" Click="OnCopyAgyInstallClick" />
+                        </Grid>
+                        <TextBlock x:Name="AgyTestResult" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. OpenAI Codex -->
+                <Border Background="{StaticResource SurfaceCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                            <TextBlock Text="2. OpenAI Codex（5 小时 &amp; 周额度）" FontSize="13" FontWeight="SemiBold" />
+                            <Button Content="测试连接" HorizontalAlignment="Right" Style="{StaticResource SecondaryButtonStyle}" Click="OnTestCodexClick" />
+                        </Grid>
+                        <TextBlock x:Name="CodexStatusLabel" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6" />
+
+                        <TextBlock Text="codex.exe 路径（留空则自动检测本机 Codex CLI / MSIX）" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4" />
+                        <TextBox x:Name="CodexPathBox" Style="{StaticResource DarkTextBoxStyle}" Margin="0,0,0,8" />
+
+                        <TextBlock Text="会话日志目录（留空则默认 ~/.codex/sessions）" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4" />
+                        <TextBox x:Name="CodexSessionsBox" Style="{StaticResource DarkTextBoxStyle}" />
+                        <TextBlock x:Name="CodexTestResult" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. DeepSeek Harness -->
+                <Border Background="{StaticResource SurfaceCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                            <TextBlock Text="3. DeepSeek Harness（官方 API 余额）" FontSize="13" FontWeight="SemiBold" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="清除密钥" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,0" Click="OnClearDeepSeekKeyClick" />
+                                <Button Content="测试连接" Style="{StaticResource SecondaryButtonStyle}" Click="OnTestDeepSeekClick" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock x:Name="DeepSeekKeyHint" Text="DEEPSEEK_API_KEY（留空则自动尝试环境变量 DEEPSEEK_API_KEY）" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4" />
+                        <PasswordBox x:Name="DeepSeekKeyBox" Style="{StaticResource DarkPasswordBoxStyle}" />
+                        <TextBlock x:Name="DeepSeekTestResult" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 4. WorkBuddy China -->
+                <Border Background="{StaticResource SurfaceCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                            <TextBlock Text="4. WorkBuddy 中国版（积分监控）" FontSize="13" FontWeight="SemiBold" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="打开官网积分页" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,0" Click="OnOpenWorkBuddySiteClick" />
+                                <Button Content="测试连接" Style="{StaticResource SecondaryButtonStyle}" Click="OnTestWorkBuddyClick" />
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <RadioButton x:Name="WbOfficialRadio" Content="官网会话（workbuddy.cn Token / Cookie）" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,16,0" Checked="OnWorkBuddyModeChanged" />
+                            <RadioButton x:Name="WbGatewayRadio" Content="本地网关（如 workbuddy2api）" Foreground="{StaticResource TextPrimaryBrush}" Checked="OnWorkBuddyModeChanged" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="WbOfficialPanel">
+                            <TextBlock x:Name="WbTokenHint" Text="Authorization Bearer Token 或完整 Cookie（可从 workbuddy.cn 浏览器开发者工具复制）" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4" />
+                            <PasswordBox x:Name="WbTokenBox" Style="{StaticResource DarkPasswordBoxStyle}" Margin="0,0,0,8" />
+
+                            <TextBlock Text="X-Account-Uid（可选，部分会话需要）" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4" />
+                            <TextBox x:Name="WbUidBox" Style="{StaticResource DarkTextBoxStyle}" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="WbGatewayPanel" Visibility="Collapsed">
+                            <TextBlock Text="本地余额接口 URL（例如 http://127.0.0.1:8000/v1/balance）" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4" />
+                            <TextBox x:Name="WbGatewayUrlBox" Style="{StaticResource DarkTextBoxStyle}" Margin="0,0,0,8" />
+
+                            <TextBlock Text="网关鉴权 Key（可选）" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4" />
+                            <PasswordBox x:Name="WbGatewayKeyBox" Style="{StaticResource DarkPasswordBoxStyle}" />
+                        </StackPanel>
+
+                        <TextBlock x:Name="WorkBuddyTestResult" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 5. General -->
+                <Border Background="{StaticResource SurfaceCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,4">
+                    <StackPanel>
+                        <TextBlock Text="通用与外观" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="90" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="轮询间隔（秒，CLI/API 自动刷新周期）" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBox x:Name="PollSecondsBox" Grid.Column="1" Style="{StaticResource DarkTextBoxStyle}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="150" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="悬浮窗不透明度" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <Slider x:Name="OpacitySlider" Grid.Column="1" Minimum="0.6" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <Grid>
+                            <CheckBox x:Name="AutoStartCheck" Content="随 Windows 开机自动启动" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                            <Button Content="重置悬浮窗位置" HorizontalAlignment="Right" Style="{StaticResource SecondaryButtonStyle}" Click="OnResetPosClick" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer Buttons -->
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="取消" Style="{StaticResource SecondaryButtonStyle}" Width="76" Margin="0,0,8,0" Click="OnCancelClick" />
+                <Button Content="保存并刷新" Style="{StaticResource PrimaryButtonStyle}" Width="108" Click="OnSaveClick" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
